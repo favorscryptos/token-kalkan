@@ -1,0 +1,15 @@
+{
+  "name": "token-kalkan",
+  "version": "0.1.0",
+  "description": "Token Kalkan by FavorCrypto: plain-language safety check for any Solana token, powered by CoinGecko on-chain data.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "node --env-file=.env --watch server.js",
+    "start": "node --env-file=.env server.js",
+    "check": "node --env-file=.env scripts/check.js",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=20" },
+  "license": "MIT"
+}

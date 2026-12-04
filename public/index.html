@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Token Kalkan · Solana token safety check</title>
+<meta name="description" content="Paste a Solana token address and get a plain-language safety check in 10 seconds. Data by CoinGecko." />
+<link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+<header>
+  <div class="brand"><span class="logo">🛡️</span><div><b>Token Kalkan</b><small>by FavorCrypto</small></div></div>
+  <div class="lang" role="group" aria-label="Language"><button data-lang="en">EN</button><button data-lang="tr">TR</button></div>
+</header>
+
+<main>
+  <h1 data-i18n="h1">Is this Solana token safe to buy?</h1>
+  <p class="sub" data-i18n="sub">Paste a token address. Get a clear answer in plain words, before you swap.</p>
+
+  <form id="f">
+    <input id="addr" autocomplete="off" spellcheck="false" aria-label="Token address" />
+    <button id="go" type="submit" data-i18n="check">Check</button>
+  </form>
+  <div class="examples"><span data-i18n="try">Try:</span>
+    <button type="button" data-ex="DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263">BONK</button>
+    <button type="button" data-ex="JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN">JUP</button>
+    <button type="button" data-ex="EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v">USDC</button>
+    <button type="button" id="newest" data-i18n="newest">A token launched minutes ago</button>
+  </div>
+
+  <div id="out" aria-live="polite"></div>
+</main>
+
+<footer>
+  <span data-i18n="disclaimer">Informational only, not financial advice.</span>
+  <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener" class="attr">Data by <b>CoinGecko</b></a>
+</footer>
+<script src="/app.js" type="module"></script>
+</body>
+</html>
