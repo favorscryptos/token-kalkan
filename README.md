@@ -1,9 +1,26 @@
 # 🛡️ Token Kalkan — by FavorCrypto
 
-**A 10-second, plain-language safety check for any Solana token, before you swap.**
-Paste a token address (or, soon, click the card inside X as a Solana Blink) and get a 🟢 / 🟡 / 🔴 verdict with five indicators anyone can understand. English and Turkish.
+**Scan before you buy.** A native Android app for Solana Seeker that gives a plain-language 🟢 / 🟡 / 🔴 safety check for any Solana token in seconds, built on CoinGecko onchain data.
 
-> Built for the CoinGecko **Long Tail** Solana hackathon (Consumer Apps track). Work in progress: built from 1 December 2026.
+Point the camera at a token QR code or paste an address or link (Phantom, Solscan, pump.fun…). Token Kalkan explains five risk signals in plain English or Turkish. It also scans your own wallet for scam airdrops, alerts you when a watched token gets riskier, and lets you buy through Jupiter with a red-flag warning, always signed in your own wallet.
+
+> Built for the CoinGecko **Long Tail** hackathon, **Seeker Mobile Apps** track. Built from 1 December 2026.
+
+**📱 Download the APK:** [Releases → token-kalkan.apk](https://github.com/favorscryptos/token-kalkan/releases/latest)
+
+<!-- Screenshots: docs/screenshots/*.png (added with the release) -->
+| Scan | Result | Wallet scan | Alerts |
+|---|---|---|---|
+| ![Scan](docs/screenshots/1-scan.png) | ![Result](docs/screenshots/2-result.png) | ![Wallet scan](docs/screenshots/3-wallet.png) | ![Alerts](docs/screenshots/4-alerts.png) |
+
+## What it does
+
+- **Scan a token**: camera QR scanner, paste from clipboard, or "try a token launched minutes ago".
+- **Plain-language verdict**: five indicators with one-sentence explanations, no jargon. English and Turkish.
+- **Scan my wallet**: connect with Mobile Wallet Adapter and see which of your tokens are scam airdrops you should not touch.
+- **Watchlist alerts**: tap "Alert me if it gets riskier". A background task re-checks watched tokens and sends a local notification when one gets worse (for example, liquidity pulled).
+- **Guarded buy**: buy 0.01 SOL of the token through Jupiter. Red tokens need an extra confirmation. The transaction is signed in your own wallet (Seed Vault, Phantom, Solflare). Token Kalkan never sees your keys.
+- **Seeker identity**: shows the Seeker Genesis Token badge and the `.skr` domain of the connected wallet.
 
 ## What it checks
 
@@ -19,43 +36,86 @@ Known issuers (verified and listed on CoinGecko, e.g. USDC) are explained differ
 
 ## How CoinGecko API is used
 
-CoinGecko on-chain data **is** the risk engine. Every check calls the token info and token pools endpoints of the CoinGecko Pro API (on-chain / GeckoTerminal data for the `solana` network), and the demo button uses `new_pools` to pick a token launched minutes ago. Responses are cached for 5 minutes. Data is attributed on every card (“Data by CoinGecko”).
+CoinGecko onchain data **is** the risk engine.
 
-## How Solana is used
+- **Token check**: every scan calls the CoinGecko Pro API token info and token pools endpoints for the `solana` network (mint/freeze authority, honeypot flag, holder distribution, liquidity, pool age, 24h trades).
+- **Fresh tokens**: the "try a token launched minutes ago" button uses `new_pools`.
+- **Wallet scan**: the same engine runs on every fungible token in the connected wallet (top 15 by amount).
+- **Alerts**: the background task re-checks watched tokens with the same endpoints.
+- Responses are cached for 5 minutes. Every result shows "Data by CoinGecko" with a link to the token on GeckoTerminal.
 
-- Every check reads Solana on-chain token and pool data (mint/freeze authority, liquidity pools, trades).
-- Coming next (see roadmap): a **Solana Action / Blink** so the card works inside X, **Phantom** connection, and a **Jupiter** swap for green tokens that the user signs in their own wallet. Our server never signs anything.
+**The API key is never in the APK.** The app calls a small proxy (`api/*.js`, deployed on Vercel) that holds the key in an environment variable.
+
+## How Solana Mobile is used
+
+- Built on the official **Solana Mobile Expo template** (`expo-kit-wallet`): Expo + React Native, `@solana/kit`, `@wallet-ui/react-native-kit`.
+- **Mobile Wallet Adapter** connects Seed Vault on Seeker, or Phantom / Solflare on any Android phone. `signAndSendTransaction` signs the Jupiter swap in the user's wallet.
+- **Seeker Genesis Token** badge (`@solana-mobile/skr-genesis-token`) and **`.skr` domain** (`@solana-mobile/skr-domain`) on the wallet screen.
+- Native Android features: camera QR scanner (`expo-camera`), background task + local notifications (`expo-background-task`, `expo-notifications`), haptics, clipboard.
+- Runs on Solana **mainnet** (Jupiter routes and real token data).
+
+## Architecture
+
+```
+Android app (Expo)                     Proxy (Vercel)                 Data
+┌─────────────────────┐   HTTPS   ┌──────────────────────┐      ┌──────────────────┐
+│ Scan · QR · paste   │ ────────▶ │ /api/check           │ ───▶ │ CoinGecko Pro    │
+│ Wallet scan (MWA)   │ ────────▶ │ /api/wallet          │ ───▶ │ onchain API      │
+│ Alerts (background) │ ────────▶ │ /api/newest          │      └──────────────────┘
+│ Guarded Jupiter buy │           │ risk engine, cache   │ ───▶ Solana RPC (token accounts)
+└─────────┬───────────┘           │ COINGECKO_API_KEY    │
+          │ sign                  └──────────────────────┘
+          ▼
+  Seed Vault / Phantom (Mobile Wallet Adapter) ──▶ Jupiter swap on mainnet
+```
 
 ## Run it locally
 
-Requires Node.js 20+. No dependencies to install.
+### Proxy / API (Node.js 20+, no dependencies)
 
 ```bash
 cp .env.example .env        # then put your CoinGecko API key in .env
 npm run dev                 # http://localhost:4950
 npm test                    # unit tests for the risk engine
-npm run check -- DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263   # CLI check
+```
+
+### Android app
+
+```bash
+cd mobile
+npm install
+cp .env.example .env        # EXPO_PUBLIC_API_URL: your proxy URL (emulator: http://10.0.2.2:4950)
+npx expo run:android        # dev build on an emulator or a connected phone
+```
+
+Release APK:
+
+```bash
+cd mobile
+EXPO_PUBLIC_API_URL=https://<your-proxy> npx expo prebuild -p android --clean
+cd android && ./gradlew assembleRelease
 ```
 
 ## Project layout
 
 ```
-lib/coingecko.js   CoinGecko Pro API client + 5-minute cache
-lib/risk.js        risk engine (pure functions, EN + TR texts)
-lib/check.js       fetches data for an address and runs the engine
-server.js          local server: web card + /api/check + /api/newest
-public/            web card (HTML/CSS/JS, EN/TR switch)
-test/              node:test unit tests
+lib/coingecko.js     CoinGecko Pro API client + 5-minute cache
+lib/risk.js          risk engine (pure functions, EN + TR texts)
+lib/check.js         fetches data for an address and runs the engine
+lib/wallet.js        scans a wallet's token accounts with the engine
+lib/handlers.js      shared handlers for the local server and Vercel
+api/                 Vercel serverless functions (the proxy)
+server.js            local server + web card
+mobile/              the Android app (Expo, Solana Mobile template)
+  src/features/kalkan/   scan, camera, wallet scan, alerts, swap, i18n
+test/                node:test unit tests
 ```
 
-## Roadmap
+## Built during the hackathon (from 1 December 2026)
 
-- [x] Risk engine on live CoinGecko on-chain data (Dec 4)
-- [x] Web card with EN/TR switch (Dec 4)
-- [ ] Launch-survival history: how many tokens from the same launchpad were still alive after 7 and 30 days
-- [ ] Solana Action / Blink inside X
-- [ ] Phantom + Jupiter swap for green tokens (user signs)
-- [ ] Public deployment
+- Risk engine on live CoinGecko onchain data, EN/TR texts, unit tests
+- Wallet scan endpoint and Vercel proxy (key stays on the server)
+- Android app from the official Solana Mobile template: QR scan, verdict card, wallet scan, watchlist with background alerts, guarded Jupiter buy via Mobile Wallet Adapter, Seeker Genesis / `.skr` identity, EN/TR switch
 
 ## Disclaimer
 
