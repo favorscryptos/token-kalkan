@@ -6,9 +6,8 @@ Point the camera at a token QR code or paste an address or link (Phantom, Solsca
 
 > Built for the CoinGecko **Long Tail** hackathon, **Seeker Mobile Apps** track. Built from 1 December 2026.
 
-**📱 Download the APK:** [Releases → token-kalkan.apk](https://github.com/favorscryptos/token-kalkan/releases/latest)
+**📱 Download the APK:** [Releases → token-kalkan.apk](https://github.com/favorscryptos/token-kalkan/releases/latest) · **🎬 Demo video:** [docs/token-kalkan-demo.mp4](docs/token-kalkan-demo.mp4)
 
-<!-- Screenshots: docs/screenshots/*.png (added with the release) -->
 | Scan | Result | Wallet scan | Alerts |
 |---|---|---|---|
 | ![Scan](docs/screenshots/1-scan.png) | ![Result](docs/screenshots/2-result.png) | ![Wallet scan](docs/screenshots/3-wallet.png) | ![Alerts](docs/screenshots/4-alerts.png) |
