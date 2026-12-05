@@ -18,7 +18,7 @@ export function WalletFeatureEntry() {
         <WalletFeatureConnected account={account} wallet={wallet} />
       ) : (
         <Card className="gap-4 p-5">
-          <Card.Title className="text-xl font-bold">🔐 {t('walletScanTitle')}</Card.Title>
+          <Card.Title className="text-xl font-bold">🔐 {t('connectTitle')}</Card.Title>
           <Card.Description className="leading-relaxed">{t('connectHelp')}</Card.Description>
           <WalletUiConnectButton connect={connect} size="lg">
             {t('connectWallet')}

@@ -87,6 +87,7 @@ const S = {
   tabSettings: { en: 'Settings', tr: 'Ayarlar' },
   qrTitle: { en: 'Scan QR', tr: 'QR tara' },
   language: { en: 'Language', tr: 'Dil' },
+  connectTitle: { en: 'Connect your wallet', tr: 'Cüzdanını bağla' },
   connectWallet: { en: 'Connect wallet', tr: 'Cüzdanı bağla' },
   connectHelp: {
     en: 'Connect with Seed Vault, Phantom, Solflare or any Mobile Wallet Adapter wallet to scan your holdings and buy safely. Read-only until you sign.',
