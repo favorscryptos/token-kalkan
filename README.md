@@ -43,7 +43,7 @@ CoinGecko onchain data **is** the risk engine.
 - **Alerts**: the background task re-checks watched tokens with the same endpoints.
 - Responses are cached for 5 minutes. Every result shows "Data by CoinGecko" with a link to the token on GeckoTerminal.
 
-**The API key is never in the APK.** The app calls a small proxy (`api/*.js`, deployed on Vercel) that holds the key in an environment variable.
+**The API key is never in the APK.** The app calls a small proxy (`netlify/functions/api.mjs`, deployed on Netlify) that holds the key in an environment variable.
 
 ## How Solana Mobile is used
 
@@ -56,7 +56,7 @@ CoinGecko onchain data **is** the risk engine.
 ## Architecture
 
 ```
-Android app (Expo)                     Proxy (Vercel)                 Data
+Android app (Expo)                     Proxy (Netlify)                Data
 ┌─────────────────────┐   HTTPS   ┌──────────────────────┐      ┌──────────────────┐
 │ Scan · QR · paste   │ ────────▶ │ /api/check           │ ───▶ │ CoinGecko Pro    │
 │ Wallet scan (MWA)   │ ────────▶ │ /api/wallet          │ ───▶ │ onchain API      │
@@ -102,8 +102,9 @@ lib/coingecko.js     CoinGecko Pro API client + 5-minute cache
 lib/risk.js          risk engine (pure functions, EN + TR texts)
 lib/check.js         fetches data for an address and runs the engine
 lib/wallet.js        scans a wallet's token accounts with the engine
-lib/handlers.js      shared handlers for the local server and Vercel
-api/                 Vercel serverless functions (the proxy)
+lib/handlers.js      shared handlers for the local server, Netlify and Vercel
+netlify/functions/   Netlify function (the live proxy: token-kalkan.netlify.app)
+api/                 same proxy as Vercel functions (optional)
 server.js            local server + web card
 mobile/              the Android app (Expo, Solana Mobile template)
   src/features/kalkan/   scan, camera, wallet scan, alerts, swap, i18n
@@ -113,7 +114,7 @@ test/                node:test unit tests
 ## Built during the hackathon (from 1 December 2026)
 
 - Risk engine on live CoinGecko onchain data, EN/TR texts, unit tests
-- Wallet scan endpoint and Vercel proxy (key stays on the server)
+- Wallet scan endpoint and serverless proxy on Netlify (key stays on the server)
 - Android app from the official Solana Mobile template: QR scan, verdict card, wallet scan, watchlist with background alerts, guarded Jupiter buy via Mobile Wallet Adapter, Seeker Genesis / `.skr` identity, EN/TR switch
 
 ## Disclaimer

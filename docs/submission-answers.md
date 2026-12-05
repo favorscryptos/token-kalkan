@@ -9,7 +9,7 @@ https://github.com/favorscryptos/token-kalkan
 https://github.com/favorscryptos/token-kalkan/releases/latest
 
 **3. Demo video, up to 3 minutes (YouTube, Loom or X), showing the wallet flow**
-[X post link with the video]
+https://x.com/favorscrypto/status/2129212807044345946
 
 **4. Project name and one-line pitch**
 Token Kalkan by FavorCrypto: scan before you buy. Point your Seeker at a token QR code or paste an address and get a plain-language red/yellow/green safety check in seconds, built on CoinGecko onchain data.
